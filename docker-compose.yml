@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  mysql_container:
+    image: mysql:8.0
+    container_name: mysql_container
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mania_a_3d_banco
+    ports:
+      - "3307:3306"   # Porta do host para testes locais
+    networks:
+      - minha_rede
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cadastro_conexao:
+    build: .
+    container_name: cadastro_conexao_container
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql_container:3306/mania_a_3d_banco
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_MAIL_PASSWORD: "wile wzmd ejht halw"  # Senha segura do email via variável de ambiente
+    depends_on:
+      mysql_container:
+        condition: service_healthy
+    networks:
+      - minha_rede
+
+networks:
+  minha_rede:
+    driver: bridge
